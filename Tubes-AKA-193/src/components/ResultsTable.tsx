@@ -16,11 +16,11 @@ export function ResultsTable({ rows, running }: { rows: BenchmarkRow[]; running:
   return (
     <Panel
       title="Tabel perbandingan running time"
-      description={
+      description={`Setiap baris adalah hasil adu kecepatan untuk satu ukuran n. Angka yang lebih kecil berarti lebih cepat. ${
         kinds.has('faster')
           ? 'Sel berwarna menandai algoritma yang lebih cepat pada baris tersebut.'
-          : 'Waktu rata-rata per satu kali eksekusi.'
-      }
+          : 'Waktu adalah rata-rata per satu kali eksekusi.'
+      }`}
       actions={
         <div className="flex flex-wrap items-end gap-3">
           <label className="block">

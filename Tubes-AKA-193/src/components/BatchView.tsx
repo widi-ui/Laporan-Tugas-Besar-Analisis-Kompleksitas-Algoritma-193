@@ -8,11 +8,18 @@ import type { BatchProgress } from '../lib/types';
 import { MethodNote } from './MethodNote';
 import { ResultsTable } from './ResultsTable';
 import { TestSettings, parseTestSettings, type TestSettingsValue } from './TestSettings';
-import { Button, FieldError, INPUT_CLASS, Panel, V } from './ui';
+import { Button, FieldError, INPUT_CLASS, NextStep, Panel, V } from './ui';
 
 /** Pustaka grafik dimuat terpisah agar halaman awal tetap ringan. */
 const loadChart = () => import('./RuntimeChart');
 const RuntimeChart = lazy(() => loadChart().then((module) => ({ default: module.RuntimeChart })));
+
+/** Satu kalimat per preset supaya orang awam tahu kapan memilihnya. */
+const PRESET_PURPOSE: Record<string, string> = {
+  kelas: 'Rentang jumlah kelompok yang bisa terbentuk dari data 1.000 siswa.',
+  lengkap: 'Untuk melihat titik saat Rekursif kena Stack Overflow.',
+  kecil: 'Untuk mengecek kasus paling sederhana, seperti 0! dan 1! yang hasilnya 1.',
+};
 
 export function BatchView({
   worker,
@@ -21,6 +28,7 @@ export function BatchView({
   settings,
   onSettingsChange,
   datasetN,
+  onNext,
 }: {
   worker: BenchmarkWorker;
   inputText: string;
@@ -28,6 +36,7 @@ export function BatchView({
   settings: TestSettingsValue;
   onSettingsChange: (value: TestSettingsValue) => void;
   datasetN: number;
+  onNext: () => void;
 }) {
   const inputId = useId();
   const parsedInputs = parseInputList(inputText);
@@ -75,10 +84,13 @@ export function BatchView({
                   disabled={busy}
                   aria-pressed={normalized === formatInputList(preset.inputs)}
                   onClick={() => onInputTextChange(formatInputList(preset.inputs))}
-                  className="rounded-md border border-line-strong px-4 py-2.5 text-left hover:bg-plane disabled:cursor-not-allowed disabled:opacity-60 aria-pressed:border-ink aria-pressed:bg-plane aria-pressed:shadow-[inset_0_0_0_1px_var(--color-ink)]"
+                  className="flex flex-col rounded-md border border-line-strong px-4 py-2.5 text-left hover:bg-plane disabled:cursor-not-allowed disabled:opacity-60 aria-pressed:border-ink aria-pressed:bg-plane aria-pressed:shadow-[inset_0_0_0_1px_var(--color-ink)]"
                 >
                   <span className="block font-semibold">{preset.label}</span>
                   <span className="block text-sm text-muted">{preset.range}</span>
+                  {PRESET_PURPOSE[preset.id] && (
+                    <span className="mt-1.5 block border-t border-line pt-1.5 text-sm">{PRESET_PURPOSE[preset.id]}</span>
+                  )}
                 </button>
               ))}
             </div>
@@ -153,6 +165,9 @@ export function BatchView({
         )
       )}
       <MethodNote timerResolutionMs={batch.timerResolutionMs} />
+      {batch.rows.length > 0 && !running && (
+        <NextStep label="Lanjut ke Langkah 4: Baca Kesimpulan & Kode" onClick={onNext} />
+      )}
     </div>
   );
 }

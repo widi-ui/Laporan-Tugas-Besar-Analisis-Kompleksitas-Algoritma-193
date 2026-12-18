@@ -30,7 +30,8 @@ export const BATCH_PRESETS: BatchPreset[] = [
 ];
 
 export const SINGLE_SCENARIOS: { label: string; inputs: number[] }[] = [
-  { label: 'Best/base case', inputs: [0, 1] },
+  // Faktorial tidak punya best/worst case yang berbeda; n = 0 dan n = 1 adalah kasus basis.
+  { label: 'Kasus basis (base case)', inputs: [0, 1] },
   { label: 'Kelas kecil', inputs: [10, 20] },
   { label: 'Dataset penuh', inputs: [200, 250, 500, 1000] },
   { label: 'Stress test', inputs: [5000, 10000] },

@@ -1,5 +1,5 @@
 import { ArrowDownToLine, CircleAlert, Database, FileCheck, RotateCcw } from 'lucide-react';
-import { useEffect, useRef, useState, type DragEvent } from 'react';
+import { useEffect, useId, useRef, useState, type DragEvent } from 'react';
 import { BUNDLED_FILE_NAME, type DatasetState } from '../hooks/useDataset';
 import { groupMembers, type Student, type StudentFilter } from '../lib/dataset';
 import { formatDecimal, formatInt } from '../lib/format';
@@ -8,36 +8,43 @@ import { Button, INPUT_CLASS, M, Panel, V } from './ui';
 
 type FilterKey = keyof StudentFilter;
 
-const FILTER_FIELDS: { key: FilterKey; label: string; options: [string, string][] }[] = [
+/** Label ramah awam dengan nama kolom asli dataset di dalam kurung; value tetap sama dengan isi CSV. */
+const FILTER_FIELDS: { key: FilterKey; label: string; column: string; options: [string, string][] }[] = [
   {
     key: 'ethnicity',
-    label: 'race/ethnicity',
+    label: 'Kelompok Kelas',
+    column: 'race/ethnicity',
     options: [['all', 'Semua'], ...['a', 'b', 'c', 'd', 'e'].map((g): [string, string] => [`group ${g}`, `group ${g.toUpperCase()}`])],
   },
   {
     key: 'preparation',
-    label: 'test preparation course',
-    options: [['all', 'Semua'], ['completed', 'completed'], ['none', 'none']],
+    label: 'Kursus Persiapan',
+    column: 'test preparation course',
+    options: [['all', 'Semua'], ['completed', 'Selesai (completed)'], ['none', 'Belum (none)']],
   },
   {
     key: 'gender',
-    label: 'gender',
-    options: [['all', 'Semua'], ['male', 'male'], ['female', 'female']],
+    label: 'Jenis Kelamin',
+    column: 'gender',
+    options: [['all', 'Semua'], ['male', 'Laki-laki (male)'], ['female', 'Perempuan (female)']],
   },
 ];
+
+const GENDER_LABEL: Record<string, string> = { male: 'laki-laki', female: 'perempuan' };
 
 const GROUPS_PER_PAGE = 6;
 
 export function DatasetPanel({ state, onUseN }: { state: DatasetState; onUseN: (n: number) => void }) {
   const { filter, filtered, groupSize, groupCount } = state;
+  const useHintId = useId();
 
   return (
     <Panel
       title="Jumlah kelompok dari dataset"
       description={
         <>
-          Pilih siswa dari <i>Students Performance in Exams</i> (Kaggle), tentukan anggota per kelompok, lalu
-          pakai jumlah kelompoknya sebagai <V>n</V>.
+          Dataset asli 1.000 siswa (<i>Students Performance in Exams</i> dari Kaggle) dipakai untuk mensimulasikan
+          jumlah siswa di sebuah kelas, lalu dibagi menjadi beberapa kelompok presentasi (<V>n</V>).
         </>
       }
     >
@@ -46,10 +53,12 @@ export function DatasetPanel({ state, onUseN }: { state: DatasetState; onUseN: (
           <SourceStatus state={state} />
           <DropZone onFile={state.upload} />
 
-          <div className="grid gap-4 sm:grid-cols-3">
-            {FILTER_FIELDS.map(({ key, label, options }) => (
+          <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-1">
+            {FILTER_FIELDS.map(({ key, label, column, options }) => (
               <label key={key} className="flex flex-col justify-end">
-                <span className="mb-1.5 text-sm font-semibold text-muted">{label}</span>
+                <span className="mb-1.5 text-sm font-semibold text-muted">
+                  {label} <span className="font-normal">({column})</span>
+                </span>
                 <select
                   className={INPUT_CLASS}
                   value={filter[key]}
@@ -83,16 +92,27 @@ export function DatasetPanel({ state, onUseN }: { state: DatasetState; onUseN: (
               <dd className="text-4xl font-bold">{formatInt(groupCount)}</dd>
             </div>
           </dl>
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="mt-5 flex flex-wrap items-start justify-between gap-4">
             <p className="text-lg">
               <M>
                 <i>n</i> = ⌈<i>M</i> / <i>k</i>⌉ = ⌈{formatInt(filtered.length)} / {groupSize}⌉ ={' '}
                 {formatInt(groupCount)}
               </M>
             </p>
-            <Button variant="primary" disabled={groupCount === 0} onClick={() => onUseN(groupCount)}>
-              Gunakan n = {formatInt(groupCount)} ini untuk pengujian
-            </Button>
+            <div className="max-w-[24rem]">
+              <Button
+                variant="primary"
+                disabled={groupCount === 0}
+                aria-describedby={useHintId}
+                onClick={() => onUseN(groupCount)}
+              >
+                Gunakan n = {formatInt(groupCount)} ini untuk pengujian
+              </Button>
+              <p id={useHintId} className="mt-1.5 text-sm text-muted">
+                Tombol ini membawa angka <V>n</V> = {formatInt(groupCount)} ke tab <i>2. Coba 1 Angka</i> untuk
+                langsung dihitung.
+              </p>
+            </div>
           </div>
           <GroupPreview students={filtered} groupSize={groupSize} groupCount={groupCount} loading={state.loading} />
         </div>
@@ -290,7 +310,7 @@ function GroupItem({ number, members }: { number: number; members: Student[] }) 
       <ul className="text-sm text-muted">
         {members.slice(0, MEMBERS_SHOWN).map((student) => (
           <li key={student.id}>
-            Siswa #{student.id}, {student.gender}, {student.ethnicity.replace(/[a-e]$/, (g) => g.toUpperCase())}, rerata{' '}
+            Siswa #{student.id}, {GENDER_LABEL[student.gender] ?? student.gender}, {student.ethnicity.replace(/[a-e]$/, (g) => g.toUpperCase())}, rerata{' '}
             {formatDecimal(student.averageScore, 1)}
           </li>
         ))}

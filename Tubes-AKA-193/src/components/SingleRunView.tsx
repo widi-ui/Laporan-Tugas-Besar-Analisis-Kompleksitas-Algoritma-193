@@ -11,7 +11,7 @@ import { FullNumberDialog } from './FullNumberDialog';
 import { MethodNote } from './MethodNote';
 import { OverflowBadge } from './OverflowBadge';
 import { TestSettings, parseTestSettings, type TestSettingsValue } from './TestSettings';
-import { Button, FieldError, INPUT_CLASS, M, Panel, V } from './ui';
+import { Button, FieldError, INPUT_CLASS, M, NextStep, Panel, V } from './ui';
 
 const MAX_INLINE_DIGITS = 50;
 
@@ -22,6 +22,7 @@ export function SingleRunView({
   settings,
   onSettingsChange,
   datasetN,
+  onNext,
 }: {
   worker: BenchmarkWorker;
   nText: string;
@@ -29,6 +30,7 @@ export function SingleRunView({
   settings: TestSettingsValue;
   onSettingsChange: (value: TestSettingsValue) => void;
   datasetN: number;
+  onNext: () => void;
 }) {
   const inputId = useId();
   const parsedN = parseN(nText);
@@ -137,6 +139,7 @@ export function SingleRunView({
         </div>
       )}
       <MethodNote timerResolutionMs={single.result?.timerResolutionMs ?? null} />
+      <NextStep label="Lanjut ke Langkah 3: Adu Kecepatan & Grafik" onClick={onNext} />
     </div>
   );
 }
@@ -162,6 +165,9 @@ function SingleResult({ result }: { result: SingleRunResult }) {
             : `${describeComparison(comparison)}.`}
         </p>
       )}
+      <p className="text-muted">
+        Catatan: 1 milidetik (ms) = 1.000 mikrodetik (µs). Semakin kecil angkanya, semakin cepat.
+      </p>
     </div>
   );
 }

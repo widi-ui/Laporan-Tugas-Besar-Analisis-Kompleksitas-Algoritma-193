@@ -1,4 +1,5 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { ArrowRight } from 'lucide-react';
+import type { ComponentPropsWithRef, ReactNode } from 'react';
 
 type ButtonVariant = 'primary' | 'secondary';
 
@@ -11,7 +12,7 @@ export function Button({
   variant = 'secondary',
   className = '',
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant }) {
+}: ComponentPropsWithRef<'button'> & { variant?: ButtonVariant }) {
   return (
     <button
       type="button"
@@ -43,6 +44,18 @@ export function Panel({
       </div>
       {children}
     </section>
+  );
+}
+
+/** Tombol di akhir setiap tab yang mengantar pengguna ke langkah berikutnya dari alur 1 sampai 4. */
+export function NextStep({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <nav aria-label="Langkah berikutnya" className="flex justify-end border-t border-line pt-5">
+      <Button variant="primary" onClick={onClick}>
+        {label}
+        <ArrowRight aria-hidden size={18} />
+      </Button>
+    </nav>
   );
 }
 

@@ -20,8 +20,11 @@ export function PermutationDemo() {
   };
 
   return (
-    <div className="rounded-lg border border-line bg-sheet p-5 sm:p-7">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <section aria-labelledby="permutation-title" className="rounded-lg border border-line bg-sheet p-5 sm:p-7">
+      <h2 id="permutation-title" className="text-xl font-bold">
+        Coba sendiri: acak urutan presentasi
+      </h2>
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
         <label className="block">
           <span className="text-sm font-semibold text-muted">
             Jumlah kelompok <V>n</V> = <b className="text-ink">{size}</b>
@@ -83,6 +86,6 @@ export function PermutationDemo() {
         , dan susunan di atas adalah urutan ke-{formatInt(orderRank(order))} dari{' '}
         {formatInt(smallFactorial(size))}.
       </p>
-    </div>
+    </section>
   );
 }

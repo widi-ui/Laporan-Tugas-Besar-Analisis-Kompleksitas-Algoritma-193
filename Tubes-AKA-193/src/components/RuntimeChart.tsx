@@ -1,4 +1,4 @@
-import { ImageDown } from 'lucide-react';
+import { ImageDown, Info } from 'lucide-react';
 import { useRef, useState } from 'react';
 import {
   CartesianGrid,
@@ -118,7 +118,7 @@ export function RuntimeChart({ rows, mode, running }: { rows: BenchmarkRow[]; mo
       description={
         metric === 'time'
           ? 'Arahkan pointer ke grafik untuk melihat angka lengkap pada setiap n.'
-          : 'C(n) = n − 1 pada kedua algoritma, sehingga garisnya berhimpit dan linear. Bandingkan dengan running time, yang tumbuh lebih cepat karena perkalian BigInt makin mahal.'
+          : 'C(n) = n − 1 untuk n ≥ 1 (dan C(0) = 0) pada kedua algoritma, sehingga garisnya berhimpit dan linear. Bandingkan dengan running time, yang tumbuh lebih cepat karena perkalian BigInt makin mahal.'
       }
       actions={
         <Button disabled={rows.length === 0 || running} onClick={() => void download()}>
@@ -152,6 +152,15 @@ export function RuntimeChart({ rows, mode, running }: { rows: BenchmarkRow[]; mo
             onChange={setUnit}
           />
         )}
+      </div>
+      <div className="mt-5 flex max-w-[78ch] gap-3 rounded-md bg-plane px-4 py-3">
+        <Info aria-hidden size={20} className="mt-0.5 shrink-0" />
+        <p>
+          <b>Cara membaca grafik:</b>{' '}
+          {metric === 'time'
+            ? 'Sumbu mendatar adalah jumlah kelompok (n), sumbu tegak adalah lama waktu hitung. Garis yang lebih rendah berarti lebih cepat; garis putus/berhenti menandakan Rekursif gagal karena Stack Overflow.'
+            : 'Sumbu mendatar adalah jumlah kelompok (n), sumbu tegak adalah banyaknya perkalian. Kedua garis berhimpit karena Iteratif dan Rekursif sama-sama melakukan n − 1 perkalian (untuk n ≥ 1); garis Rekursif dibuat putus-putus agar tetap terlihat.'}
+        </p>
       </div>
       {exportError && (
         <p role="alert" className="mt-4 font-semibold text-danger">

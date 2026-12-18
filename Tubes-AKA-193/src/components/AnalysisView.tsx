@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { BatchState } from '../hooks/useBenchmarkWorker';
 import { TIE_THRESHOLD, summarize, type BenchmarkSummary } from '../lib/analysis';
 import { formatDecimal, formatInt, formatRatio } from '../lib/format';
-import { ALGORITHM_LABEL, algorithmsOf } from '../lib/types';
+import { ALGORITHM_LABEL, algorithmsOf, type Mode } from '../lib/types';
 import { Pseudocode } from './Pseudocode';
 import { Button, M, Panel } from './ui';
 
@@ -10,7 +10,10 @@ export function AnalysisView({ batch, onOpenBenchmark }: { batch: BatchState; on
   return (
     <div className="space-y-5">
       {batch.status !== 'running' && batch.rows.length > 0 ? (
-        <AutomaticAnalysis batch={batch} />
+        <>
+          <PlainSummary summary={summarize(batch.rows, batch.stackLimit)} mode={batch.mode} />
+          <AutomaticAnalysis batch={batch} />
+        </>
       ) : (
         <Panel
           title="Analisis otomatis"
@@ -21,12 +24,70 @@ export function AnalysisView({ batch, onOpenBenchmark }: { batch: BatchState; on
           }
         >
           <Button variant="primary" onClick={onOpenBenchmark}>
-            Buka benchmark
+            Buka Langkah 3: Adu Kecepatan & Grafik
           </Button>
         </Panel>
       )}
       <Pseudocode />
     </div>
+  );
+}
+
+/** Jawaban bahasa sehari-hari untuk pembaca yang hanya ingin tahu intinya. */
+function PlainSummary({ summary, mode }: { summary: BenchmarkSummary; mode: Mode }) {
+  const tested = algorithmsOf(mode);
+  const iterativeTested = tested.includes('iterative');
+  const recursiveTested = tested.includes('recursive');
+  const { meanRatio, comparedCount, wins, firstOverflowN } = summary;
+
+  let speed: string;
+  if (meanRatio === null) {
+    speed =
+      iterativeTested && recursiveTested
+        ? 'Belum ada ukuran n yang bisa dibandingkan kecepatannya'
+        : `Benchmark terakhir hanya menguji ${ALGORITHM_LABEL[tested[0]!]}, jadi belum ada pemenang kecepatan`;
+  } else if (meanRatio > 1 + TIE_THRESHOLD) {
+    speed = `Iteratif lebih cepat: unggul di ${wins.iterative} dari ${comparedCount} ukuran n, dan Rekursif rata-rata butuh ${formatDecimal(meanRatio, 2)} kali waktu Iteratif`;
+  } else if (meanRatio < 1 / (1 + TIE_THRESHOLD)) {
+    speed = `Rekursif justru sedikit lebih cepat (rata-rata ${formatDecimal(meanRatio, 2)} kali waktu Iteratif), tetapi selisih ini berasal dari optimasi mesin JavaScript, bukan dari cara hitungnya`;
+  } else {
+    speed = 'Kecepatan keduanya hampir sama, selisih rata-ratanya di bawah 5%';
+  }
+
+  let safety = '';
+  if (recursiveTested && firstOverflowN !== null) {
+    safety = `. Rekursif kena Stack Overflow mulai n = ${formatInt(firstOverflowN)}${
+      iterativeTested ? ', sedangkan Iteratif tetap berhasil' : ''
+    }`;
+  } else if (recursiveTested) {
+    safety = '. Rekursif tidak kena Stack Overflow pada ukuran n yang diuji';
+  }
+
+  const reason =
+    meanRatio !== null && meanRatio > 1 + TIE_THRESHOLD
+      ? 'hasilnya sama, lebih cepat, dan'
+      : 'hasilnya sama dan';
+
+  return (
+    <section aria-labelledby="plain-summary-title" className="rounded-lg border-2 border-ink bg-sheet p-5 sm:p-7">
+      <h2 id="plain-summary-title" className="text-2xl leading-tight font-bold tracking-tight">
+        Ringkasan Singkat <span className="font-normal text-muted">(Intinya Apa?)</span>
+      </h2>
+      <ul className="mt-4 max-w-[78ch] space-y-2.5 text-lg">
+        <li>
+          <b>Hasil hitung:</b> angka <i className="font-math">n</i>! dari Iteratif dan Rekursif selalu 100% sama
+          {firstOverflowN !== null && ' setiap kali keduanya berhasil'}, jadi yang diadu hanya kecepatan dan keamanannya.
+        </li>
+        <li>
+          <b>Siapa unggul:</b> {speed}
+          {safety}.
+        </li>
+        <li>
+          <b>Rekomendasi:</b> untuk aplikasi nyata, pilih Iteratif karena {reason} tidak bisa kehabisan call stack
+          berapa pun jumlah kelompoknya.
+        </li>
+      </ul>
+    </section>
   );
 }
 
@@ -99,7 +160,10 @@ function SpeedFinding({ summary }: { summary: BenchmarkSummary }) {
     comparedCount > 1
       ? ` Rasio terendah ${formatRatio(minRatio.ratio)} pada n = ${formatInt(minRatio.n)} dan tertinggi ${formatRatio(maxRatio.ratio)} pada n = ${formatInt(maxRatio.n)}.`
       : '';
-  return `Dari ${comparedCount} ukuran input yang dapat dibandingkan, iteratif lebih cepat pada ${wins.iterative}, rekursif pada ${wins.recursive}, dan ${wins.tie} hampir setara.${range} Rata-rata dihitung secara geometrik.`;
+  const meaning = summary.meanRatio === null
+    ? ''
+    : ` Artinya, Rekursif rata-rata butuh ${formatDecimal(summary.meanRatio, 2)} kali waktu Iteratif. Angka di atas 1 berarti Iteratif lebih cepat, di bawah 1 berarti Rekursif lebih cepat, dan selisih di bawah 5% dianggap setara.`;
+  return `Dari ${comparedCount} ukuran input yang dapat dibandingkan, iteratif lebih cepat pada ${wins.iterative}, rekursif pada ${wins.recursive}, dan ${wins.tie} hampir setara.${range} Rata-rata dihitung secara geometrik, cara merata-rata yang tepat untuk perbandingan (rasio).${meaning}`;
 }
 
 function stackLimitValue({ stackLimit, firstOverflowN }: BenchmarkSummary, recursiveTested: boolean): string {
@@ -116,28 +180,38 @@ function StackFinding({ summary, recursiveTested }: { summary: BenchmarkSummary;
   }
   const tested = `Stack overflow pertama pada daftar uji terjadi di n = ${formatInt(firstOverflowN)}.`;
   if (!stackLimit) return tested;
-  return `${tested} Pencarian biner menemukan n = ${formatInt(stackLimit.largestOk)} masih berhasil dan n = ${formatInt(stackLimit.smallestOverflow)} gagal. Batas ini berubah menurut browser dan optimasi JIT.`;
+  return `${tested} Pencarian biner (menebak batasnya dengan membagi dua rentang n berulang kali) menemukan n = ${formatInt(stackLimit.largestOk)} masih berhasil dan n = ${formatInt(stackLimit.smallestOverflow)} gagal. Batas ini berubah menurut browser dan optimasi JIT.`;
 }
 
 function GrowthFinding({ summary: { growth } }: { summary: BenchmarkSummary }) {
   if (!growth) return 'Diperlukan minimal tiga ukuran input dengan n ≥ 500 untuk menaksir laju pertumbuhan.';
-  return `Regresi log-log waktu ${ALGORITHM_LABEL[growth.algorithm].toLowerCase()} pada n = ${formatInt(growth.fromN)} sampai ${formatInt(growth.toN)}. Pangkat 1 berarti linear; pangkat mendekati 2 berarti waktu naik sekitar empat kali saat n dua kali lipat.`;
+  return `Sederhananya, angka ini menunjukkan seberapa cepat waktu ${ALGORITHM_LABEL[growth.algorithm].toLowerCase()} bertambah saat n membesar. Nilainya ditaksir dengan regresi log-log, yaitu menarik garis lurus melalui titik-titik hasil benchmark pada n = ${formatInt(growth.fromN)} sampai ${formatInt(growth.toN)}. Pangkat 1 berarti waktu naik sebanding dengan n (n dua kali lipat, waktu juga dua kali lipat); pangkat mendekati 2 berarti waktu naik sekitar empat kali.`;
 }
 
 function Conclusion({ summary }: { summary: BenchmarkSummary }) {
   return (
     <>
       <p>
-        Kedua algoritma melakukan tepat <M><i>n</i> − 1</M> perkalian, sehingga keduanya <M>O(<i>n</i>)</M> bila satu
+        Kedua algoritma melakukan tepat <M><i>n</i> − 1</M> perkalian untuk <M><i>n</i> ≥ 1</M>, sehingga keduanya <M>O(<i>n</i>)</M> bila satu
         perkalian dianggap berbiaya tetap. Perbedaannya terletak pada faktor konstanta dan memori: rekursif menambah
         biaya pemanggilan fungsi dan menyimpan <i>n</i> frame, sedangkan iteratif cukup dengan satu frame.
       </p>
       <p>{speedConclusion(summary.meanRatio)}</p>
       {(summary.growth?.exponent ?? 0) > 1.15 && (
         <p>
-          Waktu nyata tumbuh lebih cepat daripada <M><i>C</i>(<i>n</i>)</M> karena bilangannya membesar. Mengalikan{' '}
-          BigInt berukuran ribuan digit lebih mahal daripada mengalikan bilangan kecil, sehingga total operasi bitnya
-          mendekati <M>O(<i>n</i>² log <i>n</i>)</M> meskipun jumlah perkaliannya tetap linear.
+          Model teori menaksir waktu sebagai{' '}
+          <M>
+            <i>T</i>(<i>n</i>) ≈ <i>c</i>
+            <sub>op</sub> · <i>C</i>(<i>n</i>)
+          </M>
+          , dengan <M><i>c</i><sub>op</sub></M> waktu untuk satu operasi dasar yang dianggap konstan. Pada faktorial
+          dengan BigInt, anggapan itu tidak berlaku: biaya satu kali perkalian (<M><i>c</i><sub>op</sub></M>) membesar
+          mengikuti panjang digit hasil, sehingga kurva running time empiris melengkung lebih cepat daripada garis
+          linear{' '}
+          <M>
+            <i>C</i>(<i>n</i>) = <i>n</i> − 1
+          </M>
+          . Total operasi bitnya mendekati <M>O(<i>n</i>² log <i>n</i>)</M> meskipun jumlah perkaliannya tetap linear.
         </p>
       )}
       <p>

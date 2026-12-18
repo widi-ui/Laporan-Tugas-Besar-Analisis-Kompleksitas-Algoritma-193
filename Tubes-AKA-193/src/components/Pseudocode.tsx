@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Algorithm } from '../lib/types';
 import { AlgorithmTag } from './AlgorithmTag';
+import { Derivation } from './Derivation';
 import { M, Panel } from './ui';
 
 interface CodeLine {
@@ -80,7 +81,10 @@ const CONTENT: Record<Algorithm, { code: CodeLine[]; explanation: ReactNode[] }>
 
 export function Pseudocode() {
   return (
-    <Panel title="Pseudocode dan kompleksitas">
+    <Panel
+      title="Pseudocode dan kompleksitas"
+      description="Pseudocode adalah langkah kerja algoritma dalam bentuk tulisan semi-kode agar mudah dibaca manusia sebelum ditulis ke bahasa pemrograman."
+    >
       <div className="grid gap-8 lg:grid-cols-2">
         {(Object.keys(CONTENT) as Algorithm[]).map((algorithm) => {
           const { code, explanation } = CONTENT[algorithm];
@@ -107,6 +111,7 @@ export function Pseudocode() {
                   <li key={index}>{item}</li>
                 ))}
               </ul>
+              <Derivation algorithm={algorithm} />
             </article>
           );
         })}
