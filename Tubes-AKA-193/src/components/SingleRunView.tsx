@@ -75,7 +75,7 @@ export function SingleRunView({
               <input
                 id={inputId}
                 inputMode="numeric"
-                className={`${INPUT_CLASS} text-2xl font-bold`}
+                className={`${INPUT_CLASS} text-2xl font-bold sm:max-w-96 lg:max-w-none`}
                 value={nText}
                 disabled={busy}
                 aria-invalid={!parsedN.ok}
@@ -108,7 +108,12 @@ export function SingleRunView({
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <Button type="submit" variant="primary" disabled={busy || !parsedN.ok || !parsedSettings.settings}>
+            <Button
+              type="submit"
+              variant="primary"
+              className="w-full sm:w-auto"
+              disabled={busy || !parsedN.ok || !parsedSettings.settings}
+            >
               {running ? (
                 <LoaderCircle aria-hidden size={18} className="animate-spin" />
               ) : (
@@ -117,7 +122,7 @@ export function SingleRunView({
               {running ? 'Menghitung...' : 'Jalankan uji'}
             </Button>
             {running && (
-              <Button onClick={worker.cancel}>
+              <Button className="w-full sm:w-auto" onClick={worker.cancel}>
                 <Square aria-hidden size={16} />
                 Batal
               </Button>
@@ -177,7 +182,7 @@ function FactorialValue({ n, value }: { n: number; value: string | null }) {
 
   if (value === null) {
     return (
-      <div className="rounded-lg border border-line bg-sheet p-5 sm:p-7">
+      <div className="rounded-lg border border-line bg-sheet p-5 shadow-xs sm:p-7">
         <p className="text-xl font-semibold">
           Nilai <M>{formatInt(n)}!</M> tidak diperoleh karena rekursi terputus sebelum selesai.
         </p>
@@ -189,11 +194,11 @@ function FactorialValue({ n, value }: { n: number; value: string | null }) {
   const isLong = value.length > MAX_INLINE_DIGITS;
   const scientific = toScientific(value);
   return (
-    <div className="rounded-lg border border-line bg-sheet p-5 sm:p-7">
+    <div className="rounded-lg border border-line bg-sheet p-5 shadow-xs sm:p-7">
       <p className="text-muted">
         Banyaknya urutan presentasi untuk {formatInt(n)} kelompok, {formatInt(value.length)} digit
       </p>
-      <p className="mt-2 font-math text-3xl leading-snug [overflow-wrap:anywhere] sm:text-4xl">
+      <p className="mt-2 font-math text-2xl leading-snug [overflow-wrap:anywhere] sm:text-4xl">
         {formatInt(n)}! {isLong ? '≈' : '='}{' '}
         {isLong ? (
           <>
@@ -203,7 +208,7 @@ function FactorialValue({ n, value }: { n: number; value: string | null }) {
           groupThousands(value)
         )}
       </p>
-      <Button className="mt-4" onClick={() => setDialogOpen(true)}>
+      <Button className="mt-4 w-full sm:w-auto" onClick={() => setDialogOpen(true)}>
         Lihat/salin angka lengkap
       </Button>
       {dialogOpen && <FullNumberDialog n={n} value={value} onClose={() => setDialogOpen(false)} />}
@@ -225,7 +230,7 @@ function AlgorithmResult({
 
   return (
     <section
-      className={`rounded-lg border border-t-4 border-line bg-sheet p-5 sm:p-7 ${
+      className={`rounded-lg border border-t-4 border-line bg-sheet p-5 shadow-xs sm:p-7 ${
         algorithm === 'iterative' ? 'border-t-iter' : 'border-t-rec'
       }`}
     >
@@ -239,7 +244,7 @@ function AlgorithmResult({
         </div>
       ) : (
         <>
-          <p className="mt-3 text-3xl font-bold">{formatMeasuredTime(measurement, 'us')}</p>
+          <p className="mt-3 text-2xl font-bold sm:text-3xl">{formatMeasuredTime(measurement, 'us')}</p>
           <p className="text-muted">
             {formatMeasuredTime(measurement, 'ms')} per eksekusi, median {measurement.samples} sampel dengan R ={' '}
             {formatInt(measurement.repetitions)}

@@ -1,4 +1,4 @@
-import { Download } from 'lucide-react';
+import { Download, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { compareRow, describeComparison, type Comparison } from '../lib/analysis';
 import { downloadCsv } from '../lib/download';
@@ -22,8 +22,8 @@ export function ResultsTable({ rows, running }: { rows: BenchmarkRow[]; running:
           : 'Waktu adalah rata-rata per satu kali eksekusi.'
       }`}
       actions={
-        <div className="flex flex-wrap items-end gap-3">
-          <label className="block">
+        <div className="flex w-full flex-wrap items-end gap-3 sm:w-auto">
+          <label className="block w-full min-w-0 sm:w-auto">
             <span className="mb-1.5 block text-sm font-semibold text-muted">Format angka CSV</span>
             <select
               className={INPUT_CLASS}
@@ -35,6 +35,7 @@ export function ResultsTable({ rows, running }: { rows: BenchmarkRow[]; running:
             </select>
           </label>
           <Button
+            className="w-full sm:w-auto"
             disabled={rows.length === 0 || running}
             onClick={() => downloadCsv(tableToCsv(rows, csvStyle), 'hasil-benchmark-faktorial.csv')}
           >
@@ -44,7 +45,13 @@ export function ResultsTable({ rows, running }: { rows: BenchmarkRow[]; running:
         </div>
       }
     >
-      <div className="-mx-5 overflow-x-auto sm:mx-0" tabIndex={0} role="region" aria-label="Tabel hasil benchmark">
+      {/* Tabel lebar digeser di dalam kotaknya sendiri, sehingga halaman tidak ikut tergeser di HP. */}
+      <div
+        className="-mx-5 overflow-x-auto overscroll-x-contain sm:mx-0"
+        tabIndex={0}
+        role="region"
+        aria-label="Tabel hasil benchmark"
+      >
         <table className="w-full min-w-[68rem] border-collapse text-right tabular-nums">
           <thead>
             <tr className="border-b-2 border-ink align-bottom [&>th]:px-3 [&>th]:pb-2 [&>th]:font-semibold">
@@ -139,7 +146,16 @@ function TimeCell({
   isWinner: boolean;
 }) {
   if (!measurement) return <td className="text-muted">Tidak diuji</td>;
-  if (measurement.status === 'stack-overflow') return <td className="font-semibold text-danger">Gagal</td>;
+  if (measurement.status === 'stack-overflow') {
+    return (
+      <td className="font-semibold">
+        <span className="inline-flex items-center gap-1.5">
+          <TriangleAlert aria-hidden size={16} strokeWidth={2.5} className="text-danger" />
+          Gagal
+        </span>
+      </td>
+    );
+  }
   return (
     <td className={isWinner ? WINNER_CELL[algorithm] : ''}>
       <span className={`block ${isWinner ? 'font-bold' : ''}`}>{formatMeasuredTime(measurement, 'us')}</span>

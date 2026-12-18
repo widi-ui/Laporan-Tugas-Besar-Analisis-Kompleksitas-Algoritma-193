@@ -20,12 +20,16 @@ export function PermutationDemo() {
   };
 
   return (
-    <section aria-labelledby="permutation-title" className="rounded-lg border border-line bg-sheet p-5 sm:p-7">
+    <section
+      aria-labelledby="permutation-title"
+      className="rounded-lg border border-line bg-sheet p-5 shadow-xs sm:p-7"
+    >
+      <span aria-hidden className="mb-3 block h-1 w-10 rounded-full bg-telu" />
       <h2 id="permutation-title" className="text-xl font-bold">
         Coba sendiri: acak urutan presentasi
       </h2>
       <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
-        <label className="block">
+        <label className="block w-full sm:w-auto">
           <span className="text-sm font-semibold text-muted">
             Jumlah kelompok <V>n</V> = <b className="text-ink">{size}</b>
           </span>
@@ -35,17 +39,17 @@ export function PermutationDemo() {
             max={MAX_GROUPS}
             value={size}
             onChange={(event) => setOrder(shuffled(identityOrder(Number(event.target.value))))}
-            className="mt-2 block w-52"
+            className="mt-2 block w-full sm:w-52"
           />
         </label>
-        <Button onClick={shuffle}>
+        <Button className="w-full sm:w-auto" onClick={shuffle}>
           <Shuffle aria-hidden size={18} />
           Acak urutan
         </Button>
       </div>
 
       <div className="mt-6" aria-hidden>
-        <div className="flex text-center text-sm text-muted">
+        <div className="flex text-center text-xs text-muted sm:text-sm">
           {order.map((_, index) => (
             <span key={index} style={{ width: slotWidth }}>
               <span className="hidden sm:inline">Giliran </span>
@@ -53,14 +57,15 @@ export function PermutationDemo() {
             </span>
           ))}
         </div>
-        <div className="relative mt-1.5 h-16 rounded-md bg-plane sm:h-20">
+        {/* Wadah marun muda dan kartu marun Tel-U, senada dengan slider di atasnya. */}
+        <div className="relative mt-1.5 h-14 rounded-md border border-telu/15 bg-telu-soft/60 sm:h-20">
           {identityOrder(size).map((group) => (
             <div
               key={group}
-              className="absolute inset-y-0 left-0 p-1.5 transition-transform duration-500 ease-in-out"
+              className="absolute inset-y-0 left-0 p-0.5 transition-transform duration-500 ease-in-out sm:p-1.5"
               style={{ width: slotWidth, transform: `translateX(${order.indexOf(group) * 100}%)` }}
             >
-              <div className="flex h-full items-center justify-center rounded bg-ink font-semibold text-white">
+              <div className="flex h-full items-center justify-center rounded bg-linear-to-b from-telu to-telu-dark text-xs font-semibold text-white tabular-nums shadow-xs sm:text-base">
                 <span className={size > 6 ? 'hidden' : 'hidden lg:inline'}>Kelompok&nbsp;</span>
                 <span className={size > 6 ? '' : 'lg:hidden'}>K</span>
                 {group}
@@ -68,7 +73,7 @@ export function PermutationDemo() {
             </div>
           ))}
         </div>
-        <div className="mt-2 flex text-center font-math text-2xl sm:text-3xl">
+        <div className="mt-2 flex text-center font-math text-base sm:text-2xl md:text-3xl">
           {order.map((_, index) => (
             <span key={index} className="relative" style={{ width: slotWidth }}>
               {index > 0 && <span className="absolute left-0 -translate-x-1/2 text-muted">×</span>}

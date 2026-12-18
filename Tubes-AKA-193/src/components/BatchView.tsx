@@ -103,7 +103,7 @@ export function BatchView({
             <div className="flex flex-wrap gap-3">
               <input
                 id={inputId}
-                className={`${INPUT_CLASS} min-w-0 flex-1 basis-96`}
+                className={`${INPUT_CLASS} min-w-0 flex-1 basis-full sm:basis-96`}
                 value={inputText}
                 disabled={busy}
                 aria-invalid={!parsedInputs.ok}
@@ -112,6 +112,7 @@ export function BatchView({
               />
               {canAddDatasetN && (
                 <Button
+                  className="w-full sm:w-auto"
                   disabled={busy}
                   onClick={() =>
                     onInputTextChange(
@@ -130,7 +131,7 @@ export function BatchView({
           <div className="flex flex-wrap items-center gap-4">
             {/* key memastikan React membuat elemen baru; tanpa itu klik "Batal" ikut mengirim form. */}
             {running ? (
-              <Button key="cancel" onClick={worker.cancel}>
+              <Button key="cancel" className="w-full sm:w-auto" onClick={worker.cancel}>
                 <Square aria-hidden size={16} />
                 Batal
               </Button>
@@ -139,6 +140,7 @@ export function BatchView({
                 key="run"
                 type="submit"
                 variant="primary"
+                className="w-full sm:w-auto"
                 disabled={busy || !parsedInputs.ok || !parsedSettings.settings}
               >
                 <Play aria-hidden size={18} />
@@ -152,7 +154,13 @@ export function BatchView({
 
       {batch.rows.length > 0 ? (
         <>
-          <Suspense fallback={<p className="h-[40rem] rounded-lg border border-line bg-sheet p-7">Memuat grafik...</p>}>
+          <Suspense
+            fallback={
+              <p className="h-[30rem] rounded-lg border border-line bg-sheet p-5 shadow-xs sm:h-[40rem] sm:p-7">
+                Memuat grafik...
+              </p>
+            }
+          >
             <RuntimeChart rows={batch.rows} mode={batch.mode} running={running} />
           </Suspense>
           <ResultsTable rows={batch.rows} running={running} />
@@ -179,7 +187,7 @@ function BatchStatus({ batch, otherRunBusy }: { batch: BatchState; otherRunBusy:
   if (status === 'running') {
     const percent = progress ? Math.round((progress.completedSteps / progress.totalSteps) * 100) : 0;
     return (
-      <div className="min-w-60 flex-1">
+      <div className="w-full sm:w-auto sm:min-w-60 sm:flex-1">
         <p role="status">{describeProgress(progress)}</p>
         <div
           role="progressbar"

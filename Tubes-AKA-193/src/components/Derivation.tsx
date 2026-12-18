@@ -44,8 +44,8 @@ interface AlignedLine {
 /** Rantai persamaan yang tanda samadengannya sejajar, seperti lingkungan align di LaTeX. */
 function Aligned({ lines }: { lines: AlignedLine[] }) {
   return (
-    <div className="overflow-x-auto py-1">
-      <div className="grid w-max grid-cols-[auto_auto_auto] gap-x-2 gap-y-1 font-math text-lg">
+    <div className="overflow-x-auto overscroll-x-contain py-1">
+      <div className="grid w-max grid-cols-[auto_auto_auto] gap-x-2 gap-y-1 font-math text-base sm:text-lg">
         {lines.map(({ lhs, relation = '=', rhs }, index) => (
           <span key={index} className="contents">
             <span className="text-right">{lhs}</span>
@@ -59,7 +59,12 @@ function Aligned({ lines }: { lines: AlignedLine[] }) {
 }
 
 function Display({ children }: { children: ReactNode }) {
-  return <div className="overflow-x-auto py-1 font-math text-lg whitespace-nowrap">{children}</div>;
+  // Persamaan panjang digeser di dalam kotaknya sendiri, tidak melebarkan halaman di HP.
+  return (
+    <div className="overflow-x-auto overscroll-x-contain py-1 font-math text-base whitespace-nowrap sm:text-lg">
+      {children}
+    </div>
+  );
 }
 
 const C = ({ children }: { children: ReactNode }) => (
@@ -269,13 +274,13 @@ export function Derivation({ algorithm }: { algorithm: Algorithm }) {
         />
         <span className="font-semibold underline decoration-line-strong underline-offset-4">{summary}</span>
       </summary>
-      <div className="border-t border-line px-4 pt-4 pb-5">
+      <div className="border-t border-line px-3 pt-4 pb-5 sm:px-4">
         <ol className="space-y-4">
           {steps.map((step, index) => (
             <li key={index} className="flex gap-3">
               <span
                 aria-hidden
-                className="mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-ink text-sm font-bold text-white"
+                className="mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-telu text-sm font-bold text-white"
               >
                 {index + 1}
               </span>

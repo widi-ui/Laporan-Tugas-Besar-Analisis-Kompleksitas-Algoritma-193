@@ -64,12 +64,12 @@ export function ComplexitySummary() {
           return (
             <section
               key={algorithm}
-              className={`rounded-lg border border-t-4 border-line bg-sheet p-5 sm:p-7 ${card.border}`}
+              className={`rounded-lg border border-t-4 border-line bg-sheet p-5 shadow-xs sm:p-7 ${card.border}`}
             >
               <h2 className="text-xl font-bold">
                 <AlgorithmTag algorithm={algorithm} label={`Faktorial ${ALGORITHM_LABEL[algorithm].toLowerCase()}`} />
               </h2>
-              <dl className="mt-4 flex flex-wrap gap-x-12 gap-y-4">
+              <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-4 sm:gap-x-12">
                 {card.rows.map(([label, value]) => (
                   <div key={label}>
                     <dt className="text-sm text-muted">{label}</dt>

@@ -5,27 +5,32 @@
 @import '@fontsource-variable/stix-two-text/wght-italic.css';
 
 /*
- * Aturan warna: biru hanya untuk Iteratif, oranye hanya untuk Rekursif, merah hanya untuk
- * kegagalan. Semua elemen lain memakai tinta netral agar kedua kurva mudah dikenali dari jauh.
+ * Aturan warna: marun Telkom University untuk identitas (navigasi, tombol, aksen), biru hanya untuk
+ * Iteratif, oranye amber hanya untuk Rekursif, dan merah cerah hanya untuk kegagalan (Stack Overflow).
+ * Marun sengaja tidak dipakai di grafik supaya tidak tertukar dengan merah kegagalan.
  */
 @theme {
   --font-sans: 'Atkinson Hyperlegible Next Variable', 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'Atkinson Hyperlegible Mono Variable', Consolas, monospace;
   --font-math: 'STIX Two Text Variable', 'Cambria Math', Cambria, serif;
 
-  --color-plane: #edf1f5;
+  --color-telu: #9b141a;
+  --color-telu-dark: #7a0e13;
+  --color-telu-soft: #fdf2f2;
+
+  --color-plane: #f5f6f8;
   --color-sheet: #ffffff;
   --color-ink: #16202c;
   --color-ink-hover: #2b3a4b;
   --color-muted: #536070;
-  --color-line: #d3dae2;
+  --color-line: #dde1e7;
   --color-line-strong: #8794a3;
   --color-iter: #1d5fd1;
   --color-iter-soft: #e9f0fc;
-  --color-rec: #e0562b;
-  --color-rec-soft: #fdeee8;
-  --color-danger: #b3201a;
-  --color-danger-soft: #fceae9;
+  --color-rec: #d97706;
+  --color-rec-soft: #fef3c7;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fee2e2;
   --color-ok: #1a6e3c;
 }
 
@@ -55,7 +60,11 @@
     outline-offset: 2px;
   }
   input[type='range'] {
-    accent-color: var(--color-ink);
+    accent-color: var(--color-telu);
+  }
+  /* Di atas latar marun atau gelap (hero, footer), cincin fokus gelap tidak terlihat. */
+  .on-dark :focus-visible {
+    outline-color: #ffffff;
   }
 }
 

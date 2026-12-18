@@ -23,7 +23,7 @@ export function AnalysisView({ batch, onOpenBenchmark }: { batch: BatchState; on
               : 'Analisis disusun dari hasil benchmark terakhir. Belum ada benchmark yang dijalankan.'
           }
         >
-          <Button variant="primary" onClick={onOpenBenchmark}>
+          <Button variant="primary" className="w-full sm:w-auto" onClick={onOpenBenchmark}>
             Buka Langkah 3: Adu Kecepatan & Grafik
           </Button>
         </Panel>
@@ -69,11 +69,11 @@ function PlainSummary({ summary, mode }: { summary: BenchmarkSummary; mode: Mode
       : 'hasilnya sama dan';
 
   return (
-    <section aria-labelledby="plain-summary-title" className="rounded-lg border-2 border-ink bg-sheet p-5 sm:p-7">
-      <h2 id="plain-summary-title" className="text-2xl leading-tight font-bold tracking-tight">
+    <section aria-labelledby="plain-summary-title" className="rounded-lg border border-l-4 border-line border-l-telu bg-sheet p-5 shadow-xs sm:p-7">
+      <h2 id="plain-summary-title" className="text-xl leading-tight font-bold tracking-tight sm:text-2xl">
         Ringkasan Singkat <span className="font-normal text-muted">(Intinya Apa?)</span>
       </h2>
-      <ul className="mt-4 max-w-[78ch] space-y-2.5 text-lg">
+      <ul className="mt-4 max-w-[78ch] space-y-2.5 text-base sm:text-lg">
         <li>
           <b>Hasil hitung:</b> angka <i className="font-math">n</i>! dari Iteratif dan Rekursif selalu 100% sama
           {firstOverflowN !== null && ' setiap kali keduanya berhasil'}, jadi yang diadu hanya kecepatan dan keamanannya.
@@ -131,7 +131,7 @@ function AutomaticAnalysis({ batch }: { batch: BatchState }) {
         </Finding>
       </dl>
 
-      <div className="mt-8 max-w-[78ch] space-y-3 border-t border-line pt-6 text-lg">
+      <div className="mt-8 max-w-[78ch] space-y-3 border-t border-line pt-6 text-base sm:text-lg">
         <h3 className="font-bold">Kesimpulan</h3>
         <Conclusion summary={summary} />
       </div>
@@ -144,7 +144,7 @@ function Finding({ term, value, children }: { term: string; value: ReactNode; ch
     <div>
       <dt className="text-muted">{term}</dt>
       <dd>
-        <span className="mt-1 flex h-12 items-end text-4xl leading-none font-bold">{value}</span>
+        <span className="mt-1 flex h-10 items-end text-3xl leading-none font-bold sm:h-12 sm:text-4xl">{value}</span>
         <span className="mt-2 block">{children}</span>
       </dd>
     </div>

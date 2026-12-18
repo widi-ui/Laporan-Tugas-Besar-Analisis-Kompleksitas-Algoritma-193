@@ -83,25 +83,29 @@ export function DatasetPanel({ state, onUseN }: { state: DatasetState; onUseN: (
               <dt className="text-sm text-muted">
                 Total siswa terfilter (<V>M</V>)
               </dt>
-              <dd className="text-4xl font-bold">{formatInt(filtered.length)}</dd>
+              <dd className="text-3xl font-bold sm:text-4xl">{formatInt(filtered.length)}</dd>
             </div>
             <div>
               <dt className="text-sm text-muted">
                 Jumlah kelompok (<V>n</V>)
               </dt>
-              <dd className="text-4xl font-bold">{formatInt(groupCount)}</dd>
+              <dd className="text-3xl font-bold sm:text-4xl">{formatInt(groupCount)}</dd>
             </div>
           </dl>
           <div className="mt-5 flex flex-wrap items-start justify-between gap-4">
-            <p className="text-lg">
+            {/* Rumus dipecah dua kelompok tak terputus, supaya di HP bisa turun baris tanpa melebar ke samping. */}
+            <p className="text-base sm:text-lg">
               <M>
-                <i>n</i> = ⌈<i>M</i> / <i>k</i>⌉ = ⌈{formatInt(filtered.length)} / {groupSize}⌉ ={' '}
-                {formatInt(groupCount)}
+                <i>n</i> = ⌈<i>M</i> / <i>k</i>⌉
+              </M>{' '}
+              <M>
+                = ⌈{formatInt(filtered.length)} / {groupSize}⌉ = {formatInt(groupCount)}
               </M>
             </p>
-            <div className="max-w-[24rem]">
+            <div className="w-full sm:w-auto sm:max-w-[24rem]">
               <Button
                 variant="primary"
+                className="w-full sm:w-auto"
                 disabled={groupCount === 0}
                 aria-describedby={useHintId}
                 onClick={() => onUseN(groupCount)}
@@ -128,9 +132,9 @@ function SourceStatus({ state }: { state: DatasetState }) {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-start gap-3">
+      <div className="flex flex-wrap items-start gap-3">
         <Icon aria-hidden size={22} className={`mt-0.5 shrink-0 ${uploaded ? 'text-ok' : 'text-muted'}`} />
-        <div className="min-w-0 grow" role="status">
+        <div className="min-w-0 flex-1 basis-48" role="status">
           <p className="font-semibold">{uploaded ? 'Memakai dataset yang diunggah' : 'Memakai dataset bawaan'}</p>
           <p className="break-words text-muted">
             {loading && !dataset
@@ -147,8 +151,8 @@ function SourceStatus({ state }: { state: DatasetState }) {
         )}
       </div>
       {error && (
-        <p role="alert" className="flex gap-2 rounded-md bg-danger-soft px-3 py-2 text-danger">
-          <CircleAlert aria-hidden size={20} className="mt-0.5 shrink-0" />
+        <p role="alert" className="flex gap-2 rounded-md border-l-4 border-danger bg-danger-soft px-3 py-2 text-ink">
+          <CircleAlert aria-hidden size={20} className="mt-0.5 shrink-0 text-danger" />
           <span>
             {error}
             {dataset && ' Dataset sebelumnya tetap dipakai.'}
@@ -183,7 +187,7 @@ function DropZone({ onFile }: { onFile: (file: File) => Promise<void> }) {
       }`}
     >
       <p>{dragging ? 'Lepaskan file untuk memuatnya' : 'Tarik file CSV dari Kaggle ke sini'}</p>
-      <Button onClick={() => inputRef.current?.click()}>
+      <Button className="w-full sm:w-auto" onClick={() => inputRef.current?.click()}>
         <ArrowDownToLine aria-hidden size={18} />
         Pilih file CSV
       </Button>
@@ -280,11 +284,11 @@ function GroupPreview({
           Kelompok {formatInt(firstGroup + 1)} sampai {formatInt(firstGroup + visible.length)} dari{' '}
           {formatInt(groupCount)}
         </h3>
-        <div className="flex gap-2">
-          <Button disabled={page === 0} onClick={() => setPage(page - 1)}>
+        <div className="flex w-full gap-2 sm:w-auto">
+          <Button className="flex-1 sm:flex-none" disabled={page === 0} onClick={() => setPage(page - 1)}>
             Sebelumnya
           </Button>
-          <Button disabled={page >= pageCount - 1} onClick={() => setPage(page + 1)}>
+          <Button className="flex-1 sm:flex-none" disabled={page >= pageCount - 1} onClick={() => setPage(page + 1)}>
             Berikutnya
           </Button>
         </div>

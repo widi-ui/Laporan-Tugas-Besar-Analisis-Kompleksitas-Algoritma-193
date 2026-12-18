@@ -94,12 +94,13 @@ export function Pseudocode() {
               <h3 className="text-lg font-bold">
                 <AlgorithmTag algorithm={algorithm} />
               </h3>
-              <pre className="mt-3 overflow-x-auto rounded-md border border-line bg-plane py-3 font-mono text-[0.92rem] leading-7">
+              {/* Baris kode panjang digeser di dalam kotak ini saja, tidak melebarkan halaman di HP. */}
+              <pre className="mt-3 overflow-x-auto overscroll-x-contain rounded-md border border-line bg-plane py-3 font-mono text-[0.82rem] leading-7 sm:text-[0.92rem]">
                 <code className="block w-max min-w-full">
                   {code.map(({ text, highlight }, index) => (
                     <span
                       key={index}
-                      className={`block border-l-4 px-4 ${highlight ? `font-semibold ${accent}` : 'border-transparent'}`}
+                      className={`block border-l-4 px-3 sm:px-4 ${highlight ? `font-semibold ${accent}` : 'border-transparent'}`}
                     >
                       {text}
                     </span>

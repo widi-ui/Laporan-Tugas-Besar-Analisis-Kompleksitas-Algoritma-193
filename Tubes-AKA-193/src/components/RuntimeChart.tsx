@@ -1,5 +1,5 @@
 import { ImageDown, Info } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
 import {
   CartesianGrid,
   Line,
@@ -28,12 +28,12 @@ type Metric = 'time' | 'operations';
 type Scale = 'linear' | 'log';
 
 /** Nilai hex ditulis langsung (bukan variabel CSS) agar SVG tetap berwarna saat diekspor ke PNG. */
-const SERIES_COLOR: Record<Algorithm, string> = { iterative: '#1d5fd1', recursive: '#e0562b' };
+const SERIES_COLOR: Record<Algorithm, string> = { iterative: '#1d5fd1', recursive: '#d97706' };
 const GRID = '#e1e6ec';
 const AXIS = '#8794a3';
 const INK = '#16202c';
 const MUTED = '#536070';
-const DANGER = '#b3201a';
+const DANGER = '#dc2626';
 
 const SCALE_OPTIONS: { value: Scale; label: string }[] = [
   { value: 'linear', label: 'Linear' },
@@ -60,6 +60,44 @@ function formatTick(value: number): string {
   return value.toLocaleString('id-ID', { maximumSignificantDigits: 4 });
 }
 
+/** Sama dengan batas breakpoint `sm` Tailwind (40rem). */
+const COMPACT_QUERY = '(max-width: 39.99rem)';
+
+function subscribeCompact(onChange: () => void) {
+  const media = window.matchMedia(COMPACT_QUERY);
+  media.addEventListener('change', onChange);
+  return () => media.removeEventListener('change', onChange);
+}
+
+/** Di HP grafik memakai huruf dan margin sumbu yang lebih kecil agar label sumbu tidak terpotong. */
+function useCompactChart(): boolean {
+  return useSyncExternalStore(subscribeCompact, () => window.matchMedia(COMPACT_QUERY).matches);
+}
+
+/** Ukuran huruf dan margin grafik untuk layar HP (compact) dan layar lebar. */
+const LAYOUT = {
+  compact: {
+    margin: { top: 8, right: 20, bottom: 18, left: 4 },
+    tickSize: 12,
+    labelSize: 13,
+    yAxisWidth: 64,
+    yLabelOffset: 8,
+    xLabelOffset: -12,
+    minTickGap: 14,
+    dot: 3.5,
+  },
+  wide: {
+    margin: { top: 12, right: 28, bottom: 28, left: 22 },
+    tickSize: 15,
+    labelSize: 15,
+    yAxisWidth: 84,
+    yLabelOffset: -10,
+    xLabelOffset: -18,
+    minTickGap: 24,
+    dot: 4.5,
+  },
+} as const;
+
 export function RuntimeChart({ rows, mode, running }: { rows: BenchmarkRow[]; mode: Mode; running: boolean }) {
   const [metric, setMetric] = useState<Metric>('time');
   const [yScale, setYScale] = useState<Scale>('linear');
@@ -67,6 +105,8 @@ export function RuntimeChart({ rows, mode, running }: { rows: BenchmarkRow[]; mo
   const [unit, setUnit] = useState<TimeUnit>('us');
   const [exportError, setExportError] = useState<string | null>(null);
   const plotRef = useRef<HTMLDivElement>(null);
+  const compact = useCompactChart();
+  const layout = LAYOUT[compact ? 'compact' : 'wide'];
 
   const series = algorithmsOf(mode);
   const allPoints = rows.map((row) => toPoint(row, metric, unit));
@@ -121,7 +161,7 @@ export function RuntimeChart({ rows, mode, running }: { rows: BenchmarkRow[]; mo
           : 'C(n) = n − 1 untuk n ≥ 1 (dan C(0) = 0) pada kedua algoritma, sehingga garisnya berhimpit dan linear. Bandingkan dengan running time, yang tumbuh lebih cepat karena perkalian BigInt makin mahal.'
       }
       actions={
-        <Button disabled={rows.length === 0 || running} onClick={() => void download()}>
+        <Button className="w-full sm:w-auto" disabled={rows.length === 0 || running} onClick={() => void download()}>
           <ImageDown aria-hidden size={18} />
           Download grafik (PNG)
         </Button>
@@ -177,9 +217,9 @@ export function RuntimeChart({ rows, mode, running }: { rows: BenchmarkRow[]; mo
         ))}
       </ul>
 
-      <div ref={plotRef} className="mt-3 h-[26rem] sm:h-[30rem]">
+      <div ref={plotRef} className="mt-3 h-72 sm:h-[26rem] lg:h-[30rem]">
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={points} margin={{ top: 12, right: 28, bottom: 28, left: 22 }}>
+          <LineChart data={points} margin={layout.margin}>
             <CartesianGrid stroke={GRID} vertical={false} />
             <XAxis
               dataKey="n"
@@ -190,14 +230,14 @@ export function RuntimeChart({ rows, mode, running }: { rows: BenchmarkRow[]; mo
               allowDataOverflow={xScale === 'log'}
               tickFormatter={formatTick}
               stroke={AXIS}
-              tick={{ fill: MUTED, fontSize: 15 }}
-              minTickGap={24}
+              tick={{ fill: MUTED, fontSize: layout.tickSize }}
+              minTickGap={layout.minTickGap}
               label={{
                 value: 'Ukuran masukan (n)',
                 position: 'insideBottom',
-                offset: -18,
+                offset: layout.xLabelOffset,
                 fill: INK,
-                fontSize: 15,
+                fontSize: layout.labelSize,
               }}
             />
             <YAxis
@@ -207,15 +247,15 @@ export function RuntimeChart({ rows, mode, running }: { rows: BenchmarkRow[]; mo
               allowDataOverflow={yScale === 'log'}
               tickFormatter={formatTick}
               stroke={AXIS}
-              tick={{ fill: MUTED, fontSize: 15 }}
-              width={84}
+              tick={{ fill: MUTED, fontSize: layout.tickSize }}
+              width={layout.yAxisWidth}
               label={{
                 value: yLabel,
                 angle: -90,
                 position: 'insideLeft',
-                offset: -10,
+                offset: layout.yLabelOffset,
                 fill: INK,
-                fontSize: 15,
+                fontSize: layout.labelSize,
                 style: { textAnchor: 'middle' },
               }}
             />
@@ -236,10 +276,11 @@ export function RuntimeChart({ rows, mode, running }: { rows: BenchmarkRow[]; mo
                 strokeDasharray="6 4"
                 label={{
                   // Kurva selalu naik, jadi sudut bawah di kiri garis ini adalah ruang kosong.
-                  value: `Rekursif stack overflow, n = ${formatInt(overflowN)}`,
+                  // Di HP labelnya dipendekkan supaya tidak melewati tepi kiri grafik.
+                  value: `${compact ? 'Stack overflow' : 'Rekursif stack overflow'}, n = ${formatInt(overflowN)}`,
                   position: 'insideBottomRight',
                   fill: DANGER,
-                  fontSize: 15,
+                  fontSize: layout.labelSize,
                   fontWeight: 600,
                 }}
               />
@@ -256,7 +297,7 @@ export function RuntimeChart({ rows, mode, running }: { rows: BenchmarkRow[]; mo
                 strokeLinejoin="round"
                 strokeDasharray={isDashed(algorithm) ? '7 7' : undefined}
                 dot={{
-                  r: 4.5,
+                  r: layout.dot,
                   fill: SERIES_COLOR[algorithm],
                   stroke: '#ffffff',
                   strokeWidth: 2,
@@ -311,7 +352,8 @@ function ChartTooltip({
   const otherUnit: TimeUnit = unit === 'us' ? 'ms' : 'us';
 
   return (
-    <div className="rounded-md border border-line-strong bg-sheet px-4 py-3 shadow-lg">
+    // Dibatasi lebarnya agar tooltip tetap muat di dalam grafik pada layar HP.
+    <div className="max-w-[16rem] rounded-md border border-line-strong bg-sheet px-3 py-2.5 text-sm shadow-lg sm:max-w-[26rem] sm:px-4 sm:py-3 sm:text-base">
       <p className="text-muted">
         n = {formatInt(row.n)}, {formatInt(row.digits)} digit
       </p>
