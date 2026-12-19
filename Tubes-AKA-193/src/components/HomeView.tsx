@@ -216,15 +216,8 @@ function AboutSection({ steps }: { steps: { label: string; action: () => void }[
           </ShieldCard>
           <ShieldCard icon={Scale} title="Iteratif vs Rekursif">
             <p>
-              Komputer bisa menghitung <V>n</V>! dengan perulangan (
-              <b>
-                <AlgorithmTag algorithm="iterative" />
-              </b>
-              ) atau dengan fungsi yang memanggil dirinya sendiri (
-              <b>
-                <AlgorithmTag algorithm="recursive" />
-              </b>
-              ). Hasil angkanya 100% sama, tetapi kecepatan dan pemakaian memorinya berbeda.
+              Komputer bisa menghitung <V>n</V>! dengan perulangan <b> iterative </b>
+              atau dengan fungsi yang memanggil dirinya sendiri <b> recursive</b>. Hasil angkanya 100% sama, tetapi kecepatan dan pemakaian memorinya berbeda.
             </p>
           </ShieldCard>
           <ShieldCard icon={Route} title="Alur 4 Langkah Mudah">
