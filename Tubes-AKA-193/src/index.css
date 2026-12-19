@@ -1,0 +1,72 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/atkinson-hyperlegible-next';
+@import '@fontsource-variable/atkinson-hyperlegible-mono';
+@import '@fontsource-variable/stix-two-text';
+@import '@fontsource-variable/stix-two-text/wght-italic.css';
+
+@theme {
+  --font-sans: 'Atkinson Hyperlegible Next Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Atkinson Hyperlegible Mono Variable', Consolas, monospace;
+  --font-math: 'STIX Two Text Variable', 'Cambria Math', Cambria, serif;
+
+  --color-telu: #9b141a;
+  --color-telu-dark: #7a0e13;
+  --color-telu-soft: #fdf2f2;
+
+  --color-plane: #f5f6f8;
+  --color-sheet: #ffffff;
+  --color-ink: #16202c;
+  --color-ink-hover: #2b3a4b;
+  --color-muted: #536070;
+  --color-line: #dde1e7;
+  --color-line-strong: #8794a3;
+  --color-iter: #1d5fd1;
+  --color-iter-soft: #e9f0fc;
+  --color-rec: #d97706;
+  --color-rec-soft: #fef3c7;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fee2e2;
+  --color-ok: #1a6e3c;
+}
+
+@layer base {
+  html {
+    font-size: 106.25%;
+    color-scheme: light;
+  }
+  body {
+    background: var(--color-plane);
+    color: var(--color-ink);
+    line-height: 1.55;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  button:not(:disabled),
+  [role='tab'],
+  select,
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  input[type='range'] {
+    accent-color: var(--color-telu);
+  }
+  .on-dark :focus-visible {
+    outline-color: #ffffff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
